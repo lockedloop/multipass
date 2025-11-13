@@ -1,0 +1,11 @@
+# Multipass local state
+.multipass/
+*.log
+
+# macOS
+.DS_Store
+
+# Temporary files
+*.tmp
+*.swp
+*~

@@ -1,0 +1,52 @@
+#cloud-config
+# Multipass cloud-init configuration for hw-dev instance
+# This file configures the initial setup of the Ubuntu instance
+
+# Update and upgrade packages on first boot
+package_update: true
+package_upgrade: true
+
+# Install essential packages
+packages:
+  # X11 forwarding support
+  - xauth
+  - xorg
+  - x11-apps
+  - x11-xserver-utils
+  # Development tools
+  - build-essential
+  - git
+  - curl
+  - wget
+  - vim
+  - htop
+  # Useful utilities
+  - tree
+  - jq
+  - unzip
+
+# Configure SSH for X11 forwarding
+write_files:
+  - path: /etc/ssh/sshd_config.d/99-x11-forwarding.conf
+    content: |
+      X11Forwarding yes
+      X11DisplayOffset 10
+      X11UseLocalhost yes
+    permissions: '0644'
+
+# Run commands after package installation
+runcmd:
+  # Ensure X11 forwarding is enabled
+  - systemctl restart ssh
+  # Create a welcome message
+  - echo 'export PS1="\[\033[01;32m\]\u@hw-dev\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ "' >> /home/ubuntu/.bashrc
+  - echo 'echo "Welcome to hw-dev Multipass instance!"' >> /home/ubuntu/.bashrc
+  - echo 'echo "X11 forwarding is enabled. Shared directory: ~/host"' >> /home/ubuntu/.bashrc
+
+# Set timezone (optional - adjust as needed)
+timezone: UTC
+
+# Final message
+final_message: |
+  hw-dev instance setup complete!
+  System is ready after $UPTIME seconds
